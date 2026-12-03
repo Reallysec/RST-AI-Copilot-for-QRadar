@@ -53,7 +53,7 @@ tar xzf RST-AI-Copilot-for-QRadar-<version>.tar.gz
 cd RST-AI-Copilot-for-QRadar-<version> && ./deploy.sh
 ```
 
-`deploy.sh` loads the images, generates secrets and the host fingerprint, asks for the LLM endpoint and the QRadar Console and token, and starts the stack behind Caddy TLS. About two minutes later, open `https://<hostname>/v2/`.
+`deploy.sh` asks nothing: it loads the images, generates secrets and the host fingerprint, starts the stack behind Caddy TLS and prints the address and a random initial `admin` password (also saved to `initial-admin-password.txt`). Open `https://<hostname>/v2/`, sign in, and set the QRadar Console and token under **Settings**, the LLM under **AI settings** and the licence under **Activation**. Pass `--site <hostname or IP>` to `install.sh` or `deploy.sh` if the detected address is wrong.
 
 Upgrade, backup, SSO, the token's QRadar permissions and every `.env` key: [installation docs](https://reallysec.com/en/docs/qradar-ai-copilot/install/deploy).
 

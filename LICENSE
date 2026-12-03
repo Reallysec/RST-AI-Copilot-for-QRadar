@@ -1,6 +1,6 @@
 # RST AI Copilot for QRadar — End User License Agreement
 
-Version 1.3 · Effective 2026-10-06
+Version 2.0 · Effective 2026-11-24
 
 This End User License Agreement (the "Agreement") is between Anhui Reallysec
 Information Technology Ltd. (安徽斯普朗克信息技术有限公司, "Reallysec") and the
@@ -27,13 +27,15 @@ direction (Section 9.3).**
 
 - **"Software"** means RST AI Copilot for QRadar in object-code form as
   delivered by Reallysec, including container images, deployment files,
-  compiled feature modules, documentation, and any updates Reallysec provides.
-  The Software is a security-operations assistant that reads from, and at your
-  direction acts on, the IBM QRadar® deployment you connect it to.
+  compiled feature modules, documentation, Content Packs, and any updates
+  Reallysec provides. The Software is a security-operations assistant that
+  reads from, and at your direction acts on, the IBM QRadar® deployment you
+  connect it to. It does not change your rules or other QRadar configuration;
+  rule drafts it produces are deployed only by you.
 - **"Documentation"** means the user and installation guides Reallysec publishes
   for the Software at https://reallysec.com/docs.
 - **"License"** means the license key or license file issued by Reallysec that
-  specifies your edition, feature set, Node count, User count, and term.
+  specifies your edition, feature set, node count, user count, and term.
 - **"Edition"** means the Community, Professional, or Enterprise edition, or a
   trial. The Professional and Enterprise editions and trials are stated in your
   License; the Community Edition is the Software used without a License.
@@ -41,22 +43,25 @@ direction (Section 9.3).**
   for which you have paid the applicable fees. A trial is not a Paid Edition.
 - **"Subscription Term"** means the term of a Paid Edition License stated in
   your License or Order.
-- **"Node"** means one installation of the Software on one host, identified by
-  its host fingerprint (Section 6.2).
-- **"User"** means an enabled user account in the Software. Disabled accounts
-  are not counted.
+- **"Node"** means one running installation of the Software, identified by its
+  installation identifier and host fingerprint.
+- **"User"** means an enabled user account in the Software. Disabled and deleted
+  accounts are not counted.
 - **"Order"** means the quotation, purchase order, or other document under which
   you acquired the License.
 - **"Your Data"** means the events, flows, offenses, and other data from your
   QRadar deployment that the Software processes on your behalf.
 - **"Language-Model Provider"** means the provider of a language-model endpoint
-  that you configure in the Software, including a model you host yourself.
-- **"AI Output"** means analyses, summaries, answers, queries, and other content
-  that the Software generates with a language model.
+  configured in the Software, including a model you host yourself.
+- **"AI Output"** means analyses, summaries, answers, queries, detection-rule
+  drafts, reports, and other content that the Software generates with a
+  language model.
 - **"QRadar Actions"** means changes the Software makes in your QRadar
   deployment through the QRadar API when you or your Users instruct it to,
   namely adding notes to offenses, assigning offenses, setting or clearing
   their follow-up flag, and closing offenses.
+- **"Content Pack"** means a file signed by Reallysec that delivers prompts,
+  templates, and similar content to the Software without a new release.
 
 ## 2. License Grant
 
@@ -64,12 +69,16 @@ Subject to this Agreement and payment of the applicable fees, Reallysec grants
 you a non-exclusive, non-transferable, non-sublicensable license, for the term
 stated in your License, to install and use the Software for your internal
 business operations, on no more Nodes and for no more Users than your License
-permits, and limited to the features of your Edition. Your employees and contractors may use the
-Software on your behalf; you are responsible for their compliance with this
-Agreement.
+permits, and limited to the features of your Edition. Your employees and
+contractors may use the Software on your behalf; you are responsible for their
+compliance with this Agreement.
+
+You may run the Software on your own hardware or on infrastructure that you
+control and that a cloud or hosting provider operates on your behalf, provided
+the provider does not use the Software for its own purposes.
 
 A trial License grants the same rights for evaluation only, for the trial period
-stated in the License.
+stated in the License and for no more than ten (10) Users.
 
 Without a License, Reallysec grants you the same license free of charge and
 without a fixed term, limited to the features of the Community Edition, one
@@ -116,11 +125,11 @@ THIRD-PARTY-NOTICES file delivered with the Software. Each is licensed under its
 own terms, which govern your use of that component. Nothing in this Agreement
 limits your rights under those licenses.
 
-Your QRadar deployment, your Language-Model Providers, and the notification
-services you connect to the Software are not part of the Software. You obtain
-them under your own agreements with their providers. Reallysec does not control
-them and is not responsible for their availability, security, content, or
-handling of data you send to them.
+Your QRadar deployment, your Language-Model Providers, your identity provider,
+and the notification and audit-forwarding services you connect to the Software
+are not part of the Software. You obtain them under your own agreements with
+their providers. Reallysec does not control them and is not responsible for
+their availability, security, content, or handling of data you send to them.
 
 ## 6. Data and Privacy
 
@@ -133,70 +142,63 @@ support access under Section 6.6.
 
 ### 6.2 What the Software sends outside your environment
 
-Apart from destinations you configure yourself (your QRadar Console,
-Language-Model Providers, notification channels, audit-forwarding syslog and
-webhook targets, report webhooks, and single sign-on providers), the Software
-sends data outside your environment only as listed here. None of those
-destinations is set by default, and the Software's web interface loads no
-third-party scripts or analytics.
+Apart from destinations configured in the Software (such as your QRadar
+Console, Language-Model Providers, your single sign-on provider, notification
+channels, report webhooks and audit-forwarding targets), the Software sends
+data outside your environment only as listed here:
 
-- **Online activation.** When you activate a License online, the Software sends
-  Reallysec's license service (license.reallysec.com), once, the license token
-  (including the licensee details it contains, such as the e-mail address,
-  license type, and Node and User limits), the license identifier, the product
-  identifier and version, a random installation identifier generated when the
-  Software first starts, and the host fingerprint. The host fingerprint is a
-  SHA-256 hash computed from machine identifiers such as the machine ID or MAC
-  address, the CPU model and the operating-system name; the underlying values
-  do not leave the machine.
-- **Heartbeat.** While an online-activated License is in use, the Software sends
-  the license service, about once every twenty-four (24) hours and every five
-  (5) minutes after a failed attempt, the license identifier, the product
-  identifier and version, the installation identifier, the host fingerprint,
-  and a timestamp. When the license session is close to expiring, it is renewed
-  with the same data. The heartbeat contains no host names, user names, or IP
-  addresses. Deactivating a License takes effect locally and sends nothing.
-- **Verification-failure report.** If, while a License is activated, a
-  downloaded release manifest or content pack fails signature verification,
-  the Software sends the license service the license identifier, the product
-  identifier and version, and the reason for the failure. The Software sends no
-  other telemetry and no crash reports.
-- **Update checks.** About once a day, every installation, including the
-  Community Edition and installations without a License, sends an anonymous
-  request to GitHub Releases, operated by GitHub, Inc. and not by Reallysec, or
-  to a mirror you configure, to look for new releases and signed content packs.
-  The request carries no version number, license information, or customer data
-  beyond what any HTTP request carries. A new release is downloaded and
-  installed only when an administrator chooses to. Content packs are handled as
-  described in Section 7.
-- **Offline activation.** An installation activated offline, where your Edition
-  includes it, makes none of the requests listed above.
-- **QRadar Console.** The Software sends the authorized service token you
-  provide only to the QRadar Console you configure, to read and search Your Data
-  and to perform QRadar Actions. The token is not sent to Reallysec or to any
-  Language-Model Provider and is not written to logs.
+- **License service.** When a License is activated online, and afterwards about
+  once every twenty-four (24) hours (at most every forty-eight (48) hours) while
+  it remains active, retrying about every five (5) minutes after a failed
+  attempt, the Software sends Reallysec's license service
+  (license.reallysec.com) the license identifier, the product identifier and
+  version, a randomly generated installation identifier, the host fingerprint
+  (a hash derived from machine identifiers; the identifiers themselves are not
+  sent), and, with each heartbeat, a timestamp. At activation it also sends the
+  License token you entered, including the licensee details it contains.
+  Shortly before the session issued at activation expires, the Software renews
+  it by sending the license identifier, product identifier and version, and
+  host fingerprint. The license service's replies also tell the Software
+  whether the License has been revoked; the Software makes no other request
+  for this. Without a License, the Software does not contact the license
+  service. Offline activation, where your Edition includes it, does not contact
+  the license service.
+- **Verification-failure report.** If a downloaded release or Content Pack
+  fails signature or checksum verification on an installation with an
+  online-activated License, the Software sends the license service the license
+  identifier, the product identifier, and the reason for the failure.
+- **Update checks.** When the Software starts, about once every twenty-four (24)
+  hours afterwards, and when an administrator downloads an update, the Software
+  asks GitHub Releases, operated by GitHub, Inc. and not by Reallysec (or a
+  mirror an administrator configures), for the latest public release and
+  Content Pack, and downloads release files and Content Pack files from there.
+  While automatic Content Packs are turned off under Section 7, the Software
+  does not request Content Packs. This applies to every Edition, including the
+  Community Edition. These requests send no license information or customer
+  data beyond what any HTTP request carries. An installation activated offline
+  does not check for updates.
 - **Language models.** The Software has no built-in language-model endpoint or
   key. It sends user questions and offense, event and AQL query results, which
-  may include portions of Your Data, only to the language-model endpoints you
-  configure, subject to the field masking mode you select (Section 6.4).
-  Reallysec does not receive that data.
+  may include portions of Your Data, to the language-model endpoints configured
+  in the Software, subject to the field masking mode you select (Section 6.4),
+  and to no other destination. Reallysec does not receive that data.
 
 The license service also receives the IP address from which each request
 comes, as any internet service does. Nothing sent to Reallysec or to GitHub
-under this Section includes the contents of your offenses, events, or queries.
-Reallysec does not use Your Data to train language models.
+under this Section includes the contents of your offenses, events, flows or
+queries. Reallysec does not use Your Data to train language models.
 
 ### 6.3 How Reallysec uses license-service data
 
 Reallysec uses the data in Section 6.2 that reaches its license service,
 including the IP address, only to activate and validate Licenses, to enforce
 the Node and User limits of your License, to detect tampered releases and
-content packs and misuse of Licenses, to verify usage under Section 8, and to provide support.
-Reallysec does not sell this data or use it for advertising. Reallysec keeps it
-while your License is active and for up to two (2) years after it ends, or
-longer only where the law requires, and then deletes or anonymizes it. Where
-any of this data is personal information, Reallysec handles it as described in
-its privacy notice at https://reallysec.com/privacy-policy.
+Content Packs and misuse of Licenses, to verify usage under Section 8, and to
+provide support. Reallysec does not sell this data or use it for advertising.
+Reallysec keeps it while your License is active and for up to two (2) years
+after it ends, or longer only where the law requires, and then deletes or
+anonymizes it. Where any of this data is personal information, Reallysec
+handles it as described in its privacy notice at https://reallysec.com/privacy-policy.
 
 ### 6.4 Language-Model Providers
 
@@ -213,14 +215,15 @@ information protection and cross-border data transfer rules.**
 ### 6.5 Cross-border transfers
 
 **You decide where Your Data goes. If a Language-Model Provider, notification
-service or other destination you configure is outside mainland China, you are
-responsible for any security assessment, standard contract, certification,
-consent or other requirement that applies to sending data to it.** Reallysec
-operates the license service and may host it outside mainland China, and GitHub
-Releases is operated by GitHub outside mainland China. Only the data listed in
-Section 6.2 is sent to them. An installation without a License sends nothing
-to the license service, and an installation activated offline contacts
-neither.
+channel or other destination configured in the Software is outside mainland
+China, you are responsible for any security assessment, standard contract,
+certification, consent or other requirement that applies to sending data to
+it.** Reallysec operates the license service in the Hong Kong Special
+Administrative Region of China (outside mainland China), and GitHub Releases is
+operated by GitHub outside mainland China. Only the data listed in Section 6.2
+is sent to them. An installation without a License or activated offline sends
+nothing to the license service, and an installation activated offline does not
+contact GitHub Releases either.
 
 ### 6.6 Support access
 
@@ -237,25 +240,27 @@ data processing agreement with you that sets out these obligations.
 ## 7. License Checks, Updates, Support, and Preview Features
 
 **A paid or trial License is checked when it is activated and, for online
-activation, at each heartbeat under Section 6.2. If an online-activated
-installation cannot reach the license service for more than seven (7) days,
-the Software locks its features until contact is restored. If the License
-expires or is revoked, the features beyond the Community Edition stop and the
-Software continues as the Community Edition under Section 12. Your Data is not
-deleted in either case.**
+activation, at each heartbeat under Section 6.2. If the License is revoked, if
+it has been expired for more than seven (7) days, or if online checks keep
+failing beyond the grace period described in the Documentation, the features beyond the Community Edition stop, no more Users
+can be added or re-enabled than the Community Edition allows, and the Software
+continues as the Community Edition. Accounts already enabled in the Software
+can still sign in with their passwords. When online checks succeed again, the features of your License return.
+Your Data is not deleted.**
 
-Releases and content packs are signed by Reallysec, and the Software rejects
-any that fail signature verification. By default, a newer content pack found
-during an update check is applied automatically after it passes verification.
-An administrator can turn this off by setting `RST_CONTENT_AUTO_APPLY=0`, as
-described in the Documentation; the Software then stops fetching content
-packs, and an administrator imports and activates them manually. An
-administrator can also return to an earlier content pack.
+Releases and Content Packs are signed by Reallysec, and the Software rejects
+any that fail signature or checksum verification. A new release is downloaded
+and installed only when an administrator chooses to. By default, a newer
+Content Pack found during an update check is applied automatically after it
+passes verification. An administrator can turn this off by setting
+`RST_CONTENT_AUTO_APPLY=0`, as described in the Documentation; the Software
+then does not download Content Packs, and an administrator chooses whether and
+when to import and activate one. An administrator can also return to an
+earlier Content Pack.
 
 Reallysec may provide updates during the term of your License, and for the
-Community Edition at its discretion. Support, service
-levels, and maintenance are provided only as set out in your Order or a separate
-support agreement.
+Community Edition at its discretion. Support, service levels, and maintenance
+are provided only as set out in your Order or a separate support agreement.
 
 Features that the Software or the Documentation marks as preview, beta, or
 experimental are provided for evaluation. Reallysec may change or remove them
@@ -316,8 +321,10 @@ controls, monitoring, and professional judgment.**
 
 **AI Output is generated by language models that Reallysec does not control. It
 may be incomplete or wrong, and the same input may produce different output.
-A qualified person must review AI Output, including any triage verdict, query
-or investigation finding, before you rely or act on it.**
+A qualified person must review AI Output, including any query, triage verdict,
+investigation finding, report or detection-rule draft, before you rely or act
+on it. You decide whether to deploy a detection-rule draft in QRadar, and you
+are responsible for testing it and for its effect once deployed.**
 
 **QRadar Actions are taken at your direction. You decide which Users may take
 them, you control the QRadar permissions of the service token you give the
@@ -415,8 +422,10 @@ Reallysec may update this Agreement. Each version of the Software is delivered
 with the Agreement that applies to it, and the version number and effective
 date appear at the top. When the version changes, the Software asks each User
 to accept the new version as described at the beginning of this Agreement. For
-a paid License, the Agreement in effect when your License term starts applies
-until that term ends, and an updated Agreement applies from your next renewal.
+a paid License, confirming a new version during your License term does not
+change which version applies to that term. For a paid License, the Agreement
+in effect when your License term starts applies until that term ends, and an
+updated Agreement applies from your next renewal.
 For the Community Edition and trials, an updated Agreement applies when you
 install, or upgrade to, a version of the Software that includes it.
 
@@ -488,7 +497,7 @@ Contact: https://reallysec.com
 
 # RST AI Copilot for QRadar 最终用户许可协议
 
-版本 1.3 · 生效日期 2026-10-06
+版本 2.0 · 生效日期 2026-11-24
 
 本《最终用户许可协议》（「本协议」）由安徽斯普朗克信息技术有限公司（Anhui
 Reallysec Information Technology Ltd.，「版权人」）与安装或使用本软件的个人
@@ -508,9 +517,10 @@ Reallysec Information Technology Ltd.，「版权人」）与安装或使用本�
 ## 一、定义
 
 - **「本软件」**：版权人以目标代码形式交付的 RST AI Copilot for QRadar，包括
-  容器镜像、部署文件、编译后的功能模块、文档及版权人提供的任何更新。本软件是一款
-  安全运营助手，读取您所连接的 IBM QRadar® 部署中的数据，并可按您的指示对其执行
-  操作。
+  容器镜像、部署文件、编译后的功能模块、文档、内容包及版权人提供的任何更新。本软件
+  是一款安全运营助手，读取您所连接的 IBM QRadar® 部署中的数据，并可按您的指示对其
+  执行操作。本软件不修改您的规则或其他 QRadar 配置；其生成的规则草稿只能由您自行
+  部署。
 - **「文档」**：版权人在 https://reallysec.com/docs 为本软件发布的使用与安装
   指南。
 - **「许可」**：版权人签发的许可密钥或许可文件，其中载明您的版本、功能集、
@@ -520,27 +530,32 @@ Reallysec Information Technology Ltd.，「版权人」）与安装或使用本�
 - **「付费版本」**：您已支付相应费用的许可项下的专业版或企业版。试用不属于付费
   版本。
 - **「订阅期」**：您的许可或订单载明的付费版本许可期限。
-- **「节点」**：本软件在一台主机上的一个安装实例，以其主机指纹（见第六条第（二）款）
-  识别。
-- **「用户」**：本软件中启用中的用户账号。已停用的账号不计入用户。
+- **「节点」**：本软件的一个运行中的安装实例，以其安装标识及主机指纹识别。
+- **「用户」**：本软件中启用中的用户账号。已停用或已删除的账号不计入用户。
 - **「订单」**：您据以取得许可的报价单、采购订单或其他文件。
 - **「您的数据」**：本软件代您处理的、来自您 QRadar 部署的事件、网络流、Offense
   及其他数据。
-- **「大模型服务商」**：您在本软件中配置的大模型端点的提供方，包括您自行部署的
-  模型。
-- **「大模型生成内容」**：本软件借助大模型生成的分析、摘要、回答、查询及其他内容。
+- **「大模型服务商」**：本软件中配置的大模型端点的提供方，包括您自行部署的模型。
+- **「大模型生成内容」**：本软件借助大模型生成的分析、摘要、回答、查询、检测规则
+  草稿、报告及其他内容。
 - **「QRadar 操作」**：本软件按您或您的用户的指示，通过 QRadar API 在您的 QRadar
   部署中进行的变更，即为 Offense 添加备注、分派 Offense、设置或取消 Offense 的
   跟进标记以及关闭 Offense。
+- **「内容包」**：经版权人签名、无需发布新版本即可向本软件交付提示词、模板及类似
+  内容的文件。
 
 ## 二、许可授予
 
 在您遵守本协议并支付相应费用的前提下，版权人授予您一项非独占、不可转让、不可
 再许可的许可：在许可载明的期限内，为您的内部业务运营安装和使用本软件，节点数
-及用户数不超过许可允许的数量，功能以您的版本为限。您的员工及外包人员可代表您使用本
-软件，您对其遵守本协议的情况负责。
+及用户数不超过许可允许的数量，功能以您的版本为限。您的员工及外包人员可代表您
+使用本软件，您对其遵守本协议的情况负责。
 
-试用许可授予同等权利，但仅限于评估用途，期限以许可载明的试用期为准。
+您可以在自有硬件上运行本软件，也可以在由您控制、由云服务商或托管服务商代您运营
+的基础设施上运行本软件，但该服务商不得为其自身目的使用本软件。
+
+试用许可授予同等权利，但仅限于评估用途，期限以许可载明的试用期为准，用户数不超过
+十（10）个。
 
 未使用许可时，版权人免费、不定期限地授予您同等许可，但功能以社区版为限，用户数
 与节点数均为一。版权人可在本软件后续版本中调整社区版的功能。
@@ -578,9 +593,9 @@ Reallysec Information Technology Ltd.，「版权人」）与安装或使用本�
 各组件依据其各自的条款授权，您对该组件的使用受该条款约束。本协议不限制您在
 该等许可项下享有的权利。
 
-您的 QRadar 部署、大模型服务商以及您接入本软件的通知服务均不属于本软件。您依据
-与其提供方之间的协议取得该等服务。版权人不控制该等服务，亦不对其可用性、安全性、
-内容或其对您所发送数据的处理负责。
+您的 QRadar 部署、大模型服务商、身份提供方以及您接入本软件的通知及审计转发服务
+均不属于本软件。您依据与其提供方之间的协议取得该等服务。版权人不控制该等服务，亦
+不对其可用性、安全性、内容或其对您所发送数据的处理负责。
 
 ## 六、数据与隐私
 
@@ -592,47 +607,43 @@ Reallysec Information Technology Ltd.，「版权人」）与安装或使用本�
 
 ### （二）本软件向您的环境之外发送的数据
 
-除您自行配置的目的地（您的 QRadar Console、大模型服务商、通知渠道、审计转发的
-syslog 及 webhook 目标、报告 webhook 以及单点登录服务）外，本软件仅在下列情形向
-您的环境之外发送数据。上述目的地均无默认值，本软件的网页界面不加载任何第三方脚本
-或分析工具。
+除本软件中配置的目的地（例如您的 QRadar Console、大模型服务商、单点登录服务、
+通知渠道、报告 webhook 及审计转发目标）外，本软件仅在下列情形向您的环境之外发送
+数据：
 
-- **在线激活。** 您在线激活许可时，本软件向版权人的许可服务
-  （license.reallysec.com）发送一次：许可令牌（包括其中载明的被许可人信息，例如
-  电子邮箱、许可类型以及节点数和用户数上限）、许可标识、产品标识及版本、本软件首次
-  启动时随机生成的安装标识以及主机指纹。主机指纹是由机器标识（例如 machine ID 或
-  MAC 地址、CPU 型号及操作系统名称）计算得出的 SHA-256 哈希值，原始值不离开该机器。
-- **心跳。** 在线激活的许可使用期间，本软件大约每二十四（24）小时一次（失败后每
-  五（5）分钟重试）向许可服务发送许可标识、产品标识及版本、安装标识、主机指纹以及
-  时间戳。许可会话即将到期时，以相同数据续期。心跳不包含主机名、用户名或 IP 地址。
-  停用许可仅在本地生效，不发送任何数据。
-- **校验失败报告。** 许可处于激活状态时，下载的发布清单或内容包未通过签名验证的，
-  本软件向许可服务发送许可标识、产品标识及版本以及失败原因。本软件不发送任何其他
-  遥测数据，也不发送崩溃报告。
-- **更新检查。** 所有安装实例（包括社区版及未使用许可的安装实例）大约每天一次向
-  GitHub Releases（由 GitHub, Inc. 而非版权人运营）或您配置的镜像发送匿名请求，
-  以查找新版本和经签名的内容包。该请求除普通 HTTP 请求本身携带的信息外，不包含
-  版本号、许可信息或任何客户数据。新版本仅在管理员选择时下载和安装。内容包按第七条
-  所述方式处理。
-- **离线激活。** 您的版本包含离线激活时，离线激活的安装实例不发出上述任何请求。
-- **QRadar Console。** 本软件仅将您提供的授权服务 Token 发送至您配置的 QRadar
-  Console，用于读取和检索您的数据以及执行 QRadar 操作。该 Token 不发送给版权人或
-  任何大模型服务商，也不写入日志。
+- **许可服务。** 在线激活许可时，以及此后许可有效期间大约每二十四（24）小时
+  一次（至多每四十八（48）小时一次；失败后大约每五（5）分钟重试），本软件向
+  版权人的许可服务（license.reallysec.com）发送许可标识、产品标识及版本、随机
+  生成的安装标识、主机指纹（由机器标识生成的哈希值，不发送机器标识本身），每次
+  心跳时还发送时间戳；激活时还发送您输入的许可令牌，包括其中载明的被许可人信息。
+  激活时签发的会话即将到期时，本软件发送许可标识、产品标识及版本和主机指纹以续期
+  该会话。许可服务的回复同时告知本软件许可是否已被吊销，本软件不为此另行发出请求。
+  未使用许可时，本软件不联系许可服务。您的版本包含离线激活时，离线激活不联系许可
+  服务。
+- **校验失败报告。** 在线激活许可的安装实例所下载的版本或内容包未通过签名或校验
+  和验证时，本软件向许可服务发送许可标识、产品标识及失败原因。
+- **更新检查。** 本软件启动时、此后大约每二十四（24）小时一次以及管理员下载更新
+  时，本软件向 GitHub Releases（由 GitHub, Inc. 而非版权人运营）或管理员配置的
+  镜像查询最新的公开版本和内容包，并从该处下载版本文件和内容包文件。依第七条关闭
+  内容包自动生效期间，本软件不请求内容包。各版本（包括社区版）均如此。该等请求除
+  普通 HTTP 请求本身携带的信息外，不发送任何许可信息或客户数据。离线激活的安装实例
+  不检查更新。
 - **大模型。** 本软件没有内置的大模型端点或密钥。本软件依据您选择的字段脱敏模式
   （见本条第（四）款），将用户问题以及 Offense、事件和 AQL 查询结果（可能包含您的
-  数据的一部分）仅发送至您配置的大模型端点。版权人不接收该等数据。
+  数据的一部分）发送至本软件中配置的大模型端点，不发送至任何其他目的地。版权人不
+  接收该等数据。
 
 与任何互联网服务一样，许可服务也会收到每次请求的来源 IP 地址。依本条发送至
-版权人或 GitHub 的任何数据均不包含您的 Offense、事件或查询的内容。版权人不使用
-您的数据训练大模型。
+版权人或 GitHub 的任何数据均不包含您的 Offense、事件、网络流或查询的内容。版权人
+不使用您的数据训练大模型。
 
 ### （三）版权人对许可服务数据的使用
 
 对于依本条第（二）款到达其许可服务的数据（包括 IP 地址），版权人仅用于激活和
-校验许可、执行许可的节点数及用户数限制、发现被篡改的版本和内容包以及许可的滥用、依第八条
-核验用量以及提供支持。版权人不出售该等数据，也不将其用于广告。版权人在您的许可
-有效期间及许可终止后至多两（2）年内保存该等数据，法律要求更长期限的除外，期满后
-予以删除或匿名化处理。该等数据中属于个人信息的部分，版权人按照其隐私政策
+校验许可、执行许可的节点数及用户数限制、发现被篡改的版本和内容包以及许可的滥用、
+依第八条核验用量以及提供支持。版权人不出售该等数据，也不将其用于广告。版权人在
+您的许可有效期间及许可终止后至多两（2）年内保存该等数据，法律要求更长期限的除外，
+期满后予以删除或匿名化处理。该等数据中属于个人信息的部分，版权人按照其隐私政策
 （https://reallysec.com/privacy-policy）处理。
 
 ### （四）大模型服务商
@@ -645,11 +656,12 @@ syslog 及 webhook 目标、报告 webhook 以及单点登录服务）外，本�
 
 ### （五）数据出境
 
-**您的数据发送至何处由您决定。您配置的大模型服务商、通知服务或其他目的地位于中国
-境外的，向其发送数据所适用的安全评估、标准合同、认证、个人同意或其他要求，由您
-负责履行。** 许可服务由版权人运营，可能部署在中国境外；GitHub Releases 由 GitHub
-在中国境外运营。向其发送的数据仅限于本条第（二）款所列数据。未使用许可的安装实例
-不向许可服务发送任何数据，离线激活的安装实例两者均不访问。
+**您的数据发送至何处由您决定。本软件中配置的大模型服务商、通知渠道或其他目的地
+位于中国境外的，向其发送数据所适用的安全评估、标准合同、认证、个人同意或其他
+要求，由您负责履行。** 许可服务由版权人运营，部署在中国香港特别行政区（中国大陆
+境外）；GitHub Releases 由 GitHub 在中国境外运营。向其发送的数据仅限于本条第（二）
+款所列数据。未使用许可或离线激活的安装实例不向许可服务发送任何数据，离线激活的
+安装实例也不访问 GitHub Releases。
 
 ### （六）支持访问
 
@@ -662,17 +674,19 @@ syslog 及 webhook 目标、报告 webhook 以及单点登录服务）外，本�
 ## 七、许可校验、更新、支持与预览功能
 
 **付费许可或试用许可在激活时接受校验；在线激活的，此后还会在依第六条第（二）款
-进行的每次心跳时校验。在线激活的安装实例连续七（7）日以上无法连接许可服务的，本软件
-锁定其功能，直至恢复连接。许可到期或被吊销的，超出社区版的功能停止生效，本软件依
-第十二条按社区版继续运行。上述任何情形下，您的数据均不会被删除。**
+进行的每次心跳时校验。许可被吊销、到期已超过七（7）日，或在线校验持续失败超过
+文档所述宽限期的，
+超出社区版的功能停止生效，启用中的用户数不得再通过新增或重新启用账号超过社区版
+允许的数量，本软件按社区版继续运行。本软件中已启用的账号仍可凭密码登录。在线校验恢复成功后，
+您的许可所含功能随之恢复。您的数据不会被删除。**
 
-版本和内容包均经版权人签名，未通过签名验证的，本软件予以拒绝。默认情况下，检查更新
-时发现的较新内容包通过验证后自动生效。管理员可按文档所述设置
-`RST_CONTENT_AUTO_APPLY=0` 关闭此功能；关闭后本软件不再获取内容包，由管理员手动
-导入并启用。管理员也可以切换回较早的内容包。
+版本和内容包均经版权人签名，未通过签名或校验和验证的，本软件予以拒绝。新版本仅在
+管理员选择时下载和安装。默认情况下，检查更新时发现的较新内容包通过验证后自动生效。
+管理员可按文档所述设置 `RST_CONTENT_AUTO_APPLY=0` 关闭此功能；关闭后本软件不下载
+内容包，由管理员决定是否以及何时导入并启用。管理员也可以切换回较早的内容包。
 
-版权人可在许可期限内提供更新，并可自行决定为社区版提供更新。支持、服务水平及维护仅依据您的订单或单独的支持
-协议提供。
+版权人可在许可期限内提供更新，并可自行决定为社区版提供更新。支持、服务水平及
+维护仅依据您的订单或单独的支持协议提供。
 
 本软件或文档标示为预览、测试或实验性质的功能仅供评估。版权人可随时变更或移除
 该等功能，第九条第（一）款及第十条不适用于该等功能。
@@ -708,14 +722,15 @@ syslog 及 webhook 目标、报告 webhook 以及单点登录服务）外，本�
 **社区版、试用许可及预览功能按「现状」提供，不附带任何担保。除本条第（一）款外，
 在法律允许的最大范围内，本软件按「现状」及「现有可用」提供，不附带任何明示或默示
 的担保，包括对适销性、特定用途适用性及不侵权的担保。版权人不保证本软件无错误、
-不中断，亦不保证其能够检测、阻止或缓解任何安全事件。本软件是您自身安全控制、
-监测及专业判断的辅助工具，不能替代之。**
+不中断，亦不保证其能够检测、阻止或缓解任何安全事件。本软件是您自身安全管控、监控
+及专业判断的辅助工具，不能替代之。**
 
 ### （三）大模型生成内容与 QRadar 操作
 
 **大模型生成内容由版权人无法控制的大模型生成，可能不完整或不正确，相同输入也可能
-得到不同输出。对于大模型生成内容（包括任何研判结论、查询或调查发现），您须在依赖
-或据以采取行动前由具备相应能力的人员审核。**
+得到不同输出。对于大模型生成内容（包括任何查询、研判结论、调查发现、报告或检测
+规则草稿），您须在依赖或据以采取行动前由具备相应能力的人员审核。是否在 QRadar 中
+部署检测规则草稿由您决定，部署前的测试及部署后的影响由您负责。**
 
 **QRadar 操作依您的指示执行。由您决定哪些用户可执行该等操作，并由您控制您提供给
 本软件的服务 Token 所具有的 QRadar 权限；您负责在确认前审核每一项操作，并对其给
@@ -786,8 +801,8 @@ syslog 及 webhook 目标、报告 webhook 以及单点登录服务）外，本�
 
 版权人可更新本协议。本软件的每个版本均随附适用于该版本的协议，版本号及生效日期
 载于协议开头。协议版本变更时，本软件将按本协议开头所述方式请每位用户接受新版本。
-对于付费许可，许可期限开始时有效的协议适用至该期限届满，更新后的协议自您下次续订
-时起适用。对于社区版及试用，更新后的协议自您安装或升级至包含该协议的本软件版本时
+对于付费许可，在许可期限内确认新版本不改变该期限所适用的协议版本。对于付费许可，
+许可期限开始时有效的协议适用至该期限届满，更新后的协议自您下次续订时起适用。对于社区版及试用，更新后的协议自您安装或升级至包含该协议的本软件版本时
 起适用。
 
 ## 十四、出口管制与制裁

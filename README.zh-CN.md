@@ -53,7 +53,7 @@ tar xzf RST-AI-Copilot-for-QRadar-<版本>.tar.gz
 cd RST-AI-Copilot-for-QRadar-<版本> && ./deploy.sh
 ```
 
-`deploy.sh` 加载镜像、生成密钥和主机指纹、询问大模型端点和 QRadar Console 地址与 Token，然后在 Caddy TLS 后面起整个栈。约两分钟后打开 `https://<域名>/v2/`。
+`deploy.sh` 全程不提问：加载镜像、生成密钥和主机指纹，在 Caddy TLS 后面起整个栈，最后打印访问地址和随机生成的 `admin` 初始口令（同时写进 `initial-admin-password.txt`）。打开 `https://<域名>/v2/` 登录后，在「系统设置」填 QRadar Console 地址与 Token，在「AI 配置」添加大模型，在「产品激活」导入许可。自动识别的地址不对时，给 `install.sh` 或 `deploy.sh` 加 `--site <域名或IP>`。
 
 升级、备份、SSO、Token 需要的 QRadar 权限、全部 `.env` 项：[安装文档](https://reallysec.com/docs/qradar-ai-copilot/install/deploy)。
 

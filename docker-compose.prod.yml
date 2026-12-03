@@ -2,25 +2,27 @@
 # terminates TLS. Login is the gateway's own /v2 form (no Caddy Basic Auth).
 #
 # This deployment connects to the CUSTOMER'S EXISTING QRadar 7.5 Console — it
-# does NOT run QRadar. Only the gateway + Caddy are started here; set QRADAR_URL
-# and QRADAR_SEC_TOKEN in .env to point at the Console.
+# does NOT run QRadar. Only the gateway + Caddy are started here; the Console URL
+# and SEC token are entered in the web UI (Settings) after install.
 #   - Need something to click around without a Console? app/scripts/mock_qradar.py
 #     fakes the API surface the gateway uses.
 #
 # Only Caddy (:443) is exposed on the host. The gateway sits on the internal
 # Docker network and reaches the Console over the customer's network.
 #
-# Setup — run ./deploy.sh. It loads the bundled image tar, collects the config,
-# writes .env and starts the stack:
-#   ./deploy.sh
+# Setup — run ./deploy.sh. It asks nothing: loads the bundled image tar, writes
+# .env with generated secrets only, starts the stack and prints the URL and the
+# initial admin password. QRadar, the LLM and the license are set in the web UI:
+#   ./deploy.sh            # or: ./deploy.sh --site copilot.corp.local
 #   open https://<CADDY_SITE_ADDRESS>/v2/
 #
 # Manual path (only if you cannot run deploy.sh) — the delivery ships PREBUILT
 # images, there is no Dockerfile in it, so never pass --build:
 #   1. gunzip -c RST-AI-Copilot-for-QRadar-images-*.tar.gz | docker load
 #      and put the loaded gateway tag in .env as GATEWAY_IMAGE_TAG=<tag>.
-#   2. cp .env.example .env  — fill LLM_*, RST_GATEWAY_SHARED_SECRET,
-#      RST_ADMIN_TOKEN, and the QRadar block (QRADAR_URL + QRADAR_SEC_TOKEN). The
+#   2. cp .env.example .env  — fill RST_GATEWAY_SHARED_SECRET, RST_ADMIN_TOKEN,
+#      RST_USER_DB_PASSWORD and CADDY_SITE_ADDRESS. LLM_* and the QRadar block
+#      may stay empty and be set in the web UI instead. The
 #      Console certificate is verified (.env.example sets RST_QRADAR_VERIFY_CERTS=true);
 #      for a self-signed Console drop its CA into ./certs and set
 #      RST_QRADAR_CA_CERT=/certs/qradar-ca.pem.
@@ -39,7 +41,7 @@ services:
     # Tag is installer-managed: rst-update.sh writes GATEWAY_IMAGE_TAG into .env
     # on a health-gated release install / rollback (P4). Default preserves the
     # pre-P4 behaviour when the var is unset.
-    image: rst-ai-copilot-for-qradar-gateway:${GATEWAY_IMAGE_TAG:-1.1.17}
+    image: rst-ai-copilot-for-qradar-gateway:${GATEWAY_IMAGE_TAG:-1.1.19}
     container_name: rst-ai-copilot-for-qradar-gateway
     restart: unless-stopped
     # Resource ceiling so one runaway request / memory leak can't starve the
@@ -54,8 +56,8 @@ services:
       # Console URL + an authorized-service SEC token. The token's security
       # profile bounds what the gateway can read; RST_LOG_SOURCE_WHITELIST narrows
       # it further on our side.
-      - QRADAR_URL=${QRADAR_URL:?set QRADAR_URL to the customer's QRadar Console in .env}
-      - QRADAR_SEC_TOKEN=${QRADAR_SEC_TOKEN:?set QRADAR_SEC_TOKEN in .env}
+      - QRADAR_URL=${QRADAR_URL:-}
+      - QRADAR_SEC_TOKEN=${QRADAR_SEC_TOKEN:-}
       - QRADAR_API_VERSION=${QRADAR_API_VERSION:-20.0}
       # Consoles usually run a self-signed cert: verification is off unless set.
       - RST_QRADAR_VERIFY_CERTS=${RST_QRADAR_VERIFY_CERTS:-}
@@ -76,9 +78,9 @@ services:
       # Restricts where audit events may be POSTed. See .env.example.
       - RST_AUDIT_WEBHOOK_ALLOWLIST=${RST_AUDIT_WEBHOOK_ALLOWLIST:-}
       # ── LLM provider (REQUIRED) ──
-      - LLM_API_KEY=${LLM_API_KEY:?set LLM_API_KEY in .env}
+      - LLM_API_KEY=${LLM_API_KEY:-}
       - LLM_BASE_URL=${LLM_BASE_URL:-}
-      - LLM_MODEL=${LLM_MODEL:?set LLM_MODEL in .env}
+      - LLM_MODEL=${LLM_MODEL:-}
       - LLM_TIMEOUT_S=${LLM_TIMEOUT_S:-}
       # 推理强度（思考模式）——见 .env.example 同名段；不设走网关按任务的默认。
       - LLM_REASONING=${LLM_REASONING:-}
@@ -134,7 +136,7 @@ services:
       # Current running version — the heartbeat sends it, and the server only
       # offers a release/content pack newer than this. Keep in lockstep with
       # GATEWAY_IMAGE_TAG (rst-update.sh bumps the tag on install).
-      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.1.17}}
+      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.1.19}}
       # Vendor content/release signing PUBLIC key — content packs + online releases
       # verify against it fail-closed. OPTIONAL: leave unset and verification falls
       # back to the built-in license public key (fine until you ship dedicated-key
@@ -259,6 +261,14 @@ services:
       - CADDY_SITE_ADDRESS=${CADDY_SITE_ADDRESS:?set CADDY_SITE_ADDRESS to the hostname or IP analysts use}
       # SNI fallback for bare-IP access (see Caddyfile); one name only.
       - CADDY_DEFAULT_SNI=${CADDY_DEFAULT_SNI:-${CADDY_SITE_ADDRESS}}
+      # Caddy only proxies inside the compose network and issues its own certs; it never
+      # needs an outbound proxy. A host with proxies in ~/.docker/config.json injects
+      # HTTP(S)_PROXY into every container, which sent gateway:8000 through it (502).
+      - NO_PROXY=*
+      - no_proxy=*
+      # Caddyfile fingerprint, written by deploy.sh: compose cannot see a bind-mounted
+      # file's content, so a changed Caddyfile would otherwise keep the old config.
+      - RST_CADDYFILE_SHA=${RST_CADDYFILE_SHA:-}
       - RST_GATEWAY_SHARED_SECRET=${RST_GATEWAY_SHARED_SECRET:?set RST_GATEWAY_SHARED_SECRET in .env}
       # Empty = /metrics answers 404 from outside (see Caddyfile).
       - RST_METRICS_TOKEN=${RST_METRICS_TOKEN:-}

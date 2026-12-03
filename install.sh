@@ -4,18 +4,25 @@
 #   curl -fsSL https://github.com/Reallysec/RST-AI-Copilot-for-QRadar/releases/latest/download/install.sh | sudo bash
 #
 # Options: --version <x.y.z> (default: latest)   --dir <path> (default below)
+#          --site "<host or IP> ..."  address analysts open (default: detected IP, hostname, localhost)
 #          --download-only   verify and save the archive in the current directory, deploy nothing
 #                            (carry it to an air-gapped host and run deploy.sh there)
 #
 # Every edition is the same archive: without a license it runs as the Community Edition;
 # importing a license in Settings -> License unlocks Professional or Enterprise in place.
 # Downloads the delivery archive and its .sha256 from GitHub Releases, verifies it, unpacks
-# it into one fixed directory and runs deploy.sh there. Re-running it (a newer version) keeps
-# .env and state/machine-id in that directory, so data and the host fingerprint are kept.
+# it into one fixed directory and runs deploy.sh there, which asks nothing: the QRadar
+# connection, the LLM and the license are configured in the web UI afterwards. Re-running it
+# (a newer version) keeps .env and state/machine-id in that directory, so data and the host
+# fingerprint are kept.
 set -euo pipefail
 
 PRODUCT="RST AI Copilot for QRadar"
 STEM="RST-AI-Copilot-for-QRadar"                     # archive: <STEM>-<version>.tar.gz
+# Releases before the 1.1.16 rename are archived as <LEGACY_STEM>-<version>.tar.gz (their
+# .sha256 names that file too).
+LEGACY_STEM="RST-Qradar-AI-Copilot"
+LEGACY_STEM_BEFORE="${RST_LEGACY_STEM_BEFORE:-1.1.16}"  # overridable for the tests
 GH_REPO="Reallysec/RST-AI-Copilot-for-QRadar"
 # Releases root: <base>/latest redirects to the newest tag, files are <base>/download/v<version>/<file>.
 # ponytail: env override exists only so scripts/test_install.sh can point it at a local file:// tree.
@@ -27,13 +34,14 @@ DIR="/opt/rst-ai-copilot-for-qradar"
 LEGACY_DIR="/opt/rst-qradar-ai-copilot"
 [ -f "$LEGACY_DIR/.env" ] && DIR="$LEGACY_DIR"
 
-VERSION=""; DOWNLOAD_ONLY=0
+VERSION=""; DOWNLOAD_ONLY=0; SITE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --download-only) DOWNLOAD_ONLY=1; shift ;;
     --version) VERSION="${2#v}"; shift 2 ;;
     --dir)     DIR="${2:?}"; shift 2 ;;
-    -h|--help) sed -n '2,14p' "$0" 2>/dev/null || true; exit 0 ;;
+    --site)    SITE="${2:?}"; shift 2 ;;
+    -h|--help) sed -n '2,17p' "$0" 2>/dev/null || true; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -48,7 +56,6 @@ if [ "$DOWNLOAD_ONLY" = 0 ]; then
   [ "$(id -u)" = 0 ] || fail "run as root: pipe to 'sudo bash'."
   command -v docker >/dev/null || fail "Docker Engine 24+ is required. Install it first, e.g.: curl -fsSL https://get.docker.com | sh"
   docker compose version >/dev/null 2>&1 || fail "Docker Compose v2 is required (the docker compose plugin)."
-  [ -r /dev/tty ] || fail "deploy.sh asks questions; run this from an interactive terminal."
 fi
 
 CURL=(curl -fL --retry 3 --connect-timeout 15)
@@ -64,6 +71,10 @@ latest_version() {
 fetch_bundle() {
   [ -n "$VERSION" ] || VERSION="$(latest_version)" || fail "cannot resolve the latest release from $RELEASES (check the network, or pass --version)."
   ARCHIVE="$STEM-$VERSION.tar.gz"
+  if [ "$VERSION" != "$LEGACY_STEM_BEFORE" ] \
+     && [ "$(printf '%s\n%s\n' "$VERSION" "$LEGACY_STEM_BEFORE" | sort -V | head -1)" = "$VERSION" ]; then
+    ARCHIVE="$LEGACY_STEM-$VERSION.tar.gz"
+  fi
   local base="$RELEASES/download/v$VERSION"
   say "== $PRODUCT $VERSION: downloading from $base"
   if "${CURL[@]}" -o "$ARCHIVE.sha256" "$base/$ARCHIVE.sha256" \
@@ -77,7 +88,7 @@ fetch_bundle() {
 
 if [ "$DOWNLOAD_ONLY" = 1 ]; then
   fetch_bundle
-  say "== saved $PWD/$ARCHIVE; on the target host: tar xzf $ARCHIVE && cd $STEM-$VERSION && ./deploy.sh"
+  say "== saved $PWD/$ARCHIVE; on the target host: tar xzf $ARCHIVE && cd ${ARCHIVE%.tar.gz} && ./deploy.sh"
   exit 0
 fi
 
@@ -94,4 +105,5 @@ rm -f "$DIR"/"$STEM"-images-*.tar "$DIR"/RST-Qradar-AI-Copilot-images-*.tar   # 
 tar xzf "$ARCHIVE" -C "$DIR" --strip-components=1
 say "== unpacked; starting deploy.sh"
 cd "$DIR"
-exec bash ./deploy.sh </dev/tty   # bash: bundles up to 1.1.1 ship deploy.sh without +x
+# bash: bundles up to 1.1.1 ship deploy.sh without +x
+if [ -n "$SITE" ]; then exec bash ./deploy.sh --site "$SITE"; else exec bash ./deploy.sh; fi
