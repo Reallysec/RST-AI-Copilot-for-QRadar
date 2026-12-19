@@ -41,7 +41,7 @@ services:
     # Tag is installer-managed: rst-update.sh writes GATEWAY_IMAGE_TAG into .env
     # on a health-gated release install / rollback (P4). Default preserves the
     # pre-P4 behaviour when the var is unset.
-    image: rst-ai-copilot-for-qradar-gateway:${GATEWAY_IMAGE_TAG:-1.1.21}
+    image: rst-ai-copilot-for-qradar-gateway:${GATEWAY_IMAGE_TAG:-1.1.22}
     container_name: rst-ai-copilot-for-qradar-gateway
     restart: unless-stopped
     # Resource ceiling so one runaway request / memory leak can't starve the
@@ -136,7 +136,7 @@ services:
       # Current running version — the heartbeat sends it, and the server only
       # offers a release/content pack newer than this. Keep in lockstep with
       # GATEWAY_IMAGE_TAG (rst-update.sh bumps the tag on install).
-      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.1.21}}
+      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.1.22}}
       # Vendor content/release signing PUBLIC key — content packs + online releases
       # verify against it fail-closed. OPTIONAL: leave unset and verification falls
       # back to the built-in license public key (fine until you ship dedicated-key
@@ -149,6 +149,9 @@ services:
       # Release staging — a HOST bind mount (see volumes) so the host-side
       # rst-update.sh reads staged artifacts + current.json the container wrote.
       - RST_RELEASE_DIR=/app/release
+      # 0 = never contact the update source (releases and content packs);
+      # upgrade with the delivery bundle.
+      - RST_UPDATE_CHECK=${RST_UPDATE_CHECK:-1}
       # ── Audit (on by default; retention is set with the offense sync block) ──
       - RST_AUDIT_ENABLED=${RST_AUDIT_ENABLED:-}
       - RST_MASKING_MODE=${RST_MASKING_MODE:-}
