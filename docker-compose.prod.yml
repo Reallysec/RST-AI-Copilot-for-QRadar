@@ -41,7 +41,7 @@ services:
     # Tag is installer-managed: rst-update.sh writes GATEWAY_IMAGE_TAG into .env
     # on a health-gated release install / rollback (P4). Default preserves the
     # pre-P4 behaviour when the var is unset.
-    image: rst-ai-copilot-for-qradar-gateway:${GATEWAY_IMAGE_TAG:-1.1.26}
+    image: rst-ai-copilot-for-qradar-gateway:${GATEWAY_IMAGE_TAG:-1.1.27}
     container_name: rst-ai-copilot-for-qradar-gateway
     restart: unless-stopped
     # Resource ceiling so one runaway request / memory leak can't starve the
@@ -106,6 +106,7 @@ services:
       # read-only.
       - RST_RBAC_ANALYST_GROUPS=${RST_RBAC_ANALYST_GROUPS:-}
       - RST_RBAC_VIEWER_GROUPS=${RST_RBAC_VIEWER_GROUPS:-}
+      - RST_RBAC_DEFAULT_ROLE=${RST_RBAC_DEFAULT_ROLE:-}
       # ── Multi-user (enterprise) ──
       # Empty = one account, from the two vars below. Set it and the gateway
       # keeps accounts and roles in that database instead, seeding the first
@@ -136,7 +137,7 @@ services:
       # Current running version — the heartbeat sends it, and the server only
       # offers a release/content pack newer than this. Keep in lockstep with
       # GATEWAY_IMAGE_TAG (rst-update.sh bumps the tag on install).
-      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.1.26}}
+      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.1.27}}
       # Vendor content/release signing PUBLIC key — content packs + online releases
       # verify against it fail-closed. OPTIONAL: leave unset and verification falls
       # back to the built-in license public key (fine until you ship dedicated-key
@@ -231,6 +232,9 @@ services:
       # docker-load + health-gate the swap. MUST be a bind mount — a named
       # volume is not readable by the host script.
       - ./release:/app/release
+      # 更新记录: deploy.sh / rst-update.sh write it on the host; read-only here,
+      # so the container can show it but never forge or redirect it.
+      - ./update-history:/app/update-history:ro
 
   # Enterprise user table. Only needed when RST_USER_DB_URL is set; leave it
   # stopped (`docker compose up -d gateway caddy`) on a single-account install.
