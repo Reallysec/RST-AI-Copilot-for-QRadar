@@ -1,0 +1,113 @@
+# Caddy reverse proxy for the RST AI Copilot for QRadar gateway.
+#
+# Responsibilities:
+#   1. Terminate TLS (HTTPS) — self-signed internal CA by default.
+#   2. Inject the gateway shared secret so the browser SPA can call /api/*
+#      without ever holding the secret itself.
+#
+# Login is handled by the gateway itself (the /v2 SPA login form, admin
+# account — see RST_ADMIN_PASSWORD_HASH). Caddy adds no second challenge.
+#
+# Used by docker-compose.prod.yml. {$VARS} come from the caddy service env.
+
+{
+	admin off
+	# A browser opening a bare IP sends no SNI (RFC 6066 allows hostnames only), so
+	# Caddy matched no site certificate and dropped the handshake with "TLS alert
+	# internal error": the UI did not open at all. default_sni serves the site
+	# address's certificate to SNI-less handshakes. It takes one name; compose
+	# falls back to CADDY_SITE_ADDRESS, set CADDY_DEFAULT_SNI when that lists several.
+	default_sni {$CADDY_DEFAULT_SNI}
+	# Same certificate for an SNI name that matches no site, so the catch-all block
+	# at the end can tell the browser which addresses to use instead of failing TLS.
+	fallback_sni {$CADDY_DEFAULT_SNI}
+}
+
+# Site address — the hostname(s) or IP analysts use to reach the appliance.
+# Set CADDY_SITE_ADDRESS in .env (e.g. copilot.corp.local — multiple allowed,
+# space-separated). Analysts then open  https://<that>/v2/
+{$CADDY_SITE_ADDRESS} {
+
+	# TLS — self-signed internal CA; a cert is issued for the site address
+	# above. For a public-trusted certificate instead, replace with:
+	#   tls /etc/caddy/certs/cert.pem /etc/caddy/certs/key.pem
+	tls internal
+
+	# 请求体上限：网关自己按路由再卡一道（一般 4 MB），这里只挡明显的超大请求，
+	# 不让它们进网关。32 MB 是离线内容包导入的上限。
+	request_body {
+		max_size 32MiB
+	}
+
+	# 安全响应头。三条都是"浏览器该怎么对待这个页面"，和登录方式无关，所以放在
+	# 站点级、两条 handle 都吃得到。
+	#   frame-ancestors  —— 这个界面没有任何被嵌进别人页面的理由，堵点击劫持。
+	#   nosniff          —— 别把上传的 CSV / JSON 猜成可执行类型。
+	#   Referrer-Policy  —— 跳去 QRadar Console 时不要把本站路径（带告警 id）带过去。
+	# 没加 HSTS 是故意的：这产品有相当一部分部署跑在纯 HTTP 的内网上，
+	# 一旦下发 HSTS，那些站点在浏览器里会被钉死成 https 打不开。要上先确认
+	# 全站有证书，再把下面这行的注释去掉。
+	header {
+		X-Frame-Options "DENY"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		# CSP：脚本只许本站文件（主题脚本也是文件，见 public/theme-init.js），图片不许外链，
+		# 报告里拼进去的字段值就算变成图片或脚本也发不出请求。style 放开 inline：
+		# 图表组件用 <style> 写配色变量。
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+		-Server
+		# Strict-Transport-Security "max-age=31536000"
+	}
+
+	# Health probes bypass auth (uptime monitors reach them without a login).
+	@health path /healthz /readyz
+	handle @health {
+		reverse_proxy gateway:8000
+	}
+
+	# /metrics is open from outside only once RST_METRICS_TOKEN is set (the
+	# gateway then checks it). Unset, it is 404 here: an anonymous scrape would
+	# show request counts and paths. Scrape gateway:8000/metrics from inside
+	# the compose network instead.
+	@metrics_closed {
+		path /metrics
+		expression `{env.RST_METRICS_TOKEN} == ""`
+	}
+	handle @metrics_closed {
+		respond 404
+	}
+	@metrics path /metrics
+	handle @metrics {
+		reverse_proxy gateway:8000
+	}
+
+	# Everything else: proxy with the shared secret injected. Login is enforced
+	# by the gateway's own /v2 login form, so Caddy adds no Basic-Auth challenge.
+	handle {
+		reverse_proxy gateway:8000 {
+			header_up X-RST-Gateway-Token {$RST_GATEWAY_SHARED_SECRET}
+			# 真实对端地址，后面跟着同一个密钥：网关只认带密钥的这一种写法。客户端自己带的
+			# 同名头在这里被覆盖；老版本 Caddyfile 不写这个头，客户端的就原样过去了，
+			# 所以光有上面那个令牌头不够，密钥得在同一个头里。
+			header_up X-RST-Client-IP "{remote_host} {$RST_GATEWAY_SHARED_SECRET}"
+		}
+	}
+}
+
+# Catch-all for a host name or IP that is not in CADDY_SITE_ADDRESS. Without it
+# Caddy answered with an empty 200 page (a blank browser tab, no hint) or failed
+# the TLS handshake. Say what is wrong instead (421 Misdirected Request). An
+# unlisted IP gets the default_sni certificate, an unlisted name the fallback_sni one.
+:443 {
+	tls internal
+	header Content-Type "text/plain; charset=utf-8"
+	respond <<TXT
+		This address is not in the gateway's site list (CADDY_SITE_ADDRESS in .env).
+		Open one of the configured addresses, or add this one on the gateway host:
+		    ./deploy.sh --site "<host or IP> ..."
+
+		此地址不在网关的访问地址列表里（.env 的 CADDY_SITE_ADDRESS）。
+		请用已配置的地址打开，或在网关主机上加入这个地址：
+		    ./deploy.sh --site "<域名或 IP> ..."
+		TXT 421
+}

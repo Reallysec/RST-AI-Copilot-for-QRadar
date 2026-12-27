@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Anhui Reallysec Information Technology Ltd.
 # One-command installer for RST AI Copilot for QRadar.
 #
 #   curl -fsSL https://github.com/Reallysec/RST-AI-Copilot-for-QRadar/releases/latest/download/install.sh | sudo bash
@@ -8,8 +10,8 @@
 #          --download-only   verify and save the archive in the current directory, deploy nothing
 #                            (carry it to an air-gapped host and run deploy.sh there)
 #
-# Every edition is the same archive: without a license it runs as the Community Edition;
-# importing a license in Settings -> License unlocks Professional or Enterprise in place.
+# Both editions are the same archive: without a license it runs as the open source edition;
+# activating one on the License page unlocks the Enterprise features in place.
 # Downloads the delivery archive and its .sha256 from GitHub Releases, verifies it, unpacks
 # it into one fixed directory and runs deploy.sh there, which asks nothing: the QRadar
 # connection, the LLM and the license are configured in the web UI afterwards. Re-running it
@@ -41,7 +43,7 @@ while [ $# -gt 0 ]; do
     --version) VERSION="${2#v}"; shift 2 ;;
     --dir)     DIR="${2:?}"; shift 2 ;;
     --site)    SITE="${2:?}"; shift 2 ;;
-    -h|--help) sed -n '2,17p' "$0" 2>/dev/null || true; exit 0 ;;
+    -h|--help) sed -n '4,19p' "$0" 2>/dev/null || true; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done

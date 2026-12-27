@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/product-mark.svg" width="96" height="96" alt="RST AI Copilot for QRadar">
+  <img src="app/frontend/public/product-mark.svg" width="96" height="96" alt="RST AI Copilot for QRadar">
 </p>
 
 <h1 align="center">RST AI Copilot for QRadar</h1>
@@ -7,12 +7,12 @@
 <p align="center">
   <b>Ask your QRadar® in plain language.</b><br>
   A self-hosted AI copilot for security operations on the IBM QRadar you already run:<br>
-  AQL search, offense triage and investigation, rule designs. Read-only, air-gap ready, every model call audited.
+  AQL search, offense triage and investigation, rule designs. Open source, read-only, air-gap ready, your own model.
 </p>
 
 <p align="center">
   <a href="https://github.com/Reallysec/RST-AI-Copilot-for-QRadar/releases"><img src="https://img.shields.io/github/v/release/Reallysec/RST-AI-Copilot-for-QRadar?label=release&color=0060BE" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/free-Community_Edition-0060BE" alt="Free Community Edition">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-0060BE" alt="License: AGPL-3.0"></a>
   <img src="https://img.shields.io/badge/IBM%20QRadar-7.5%2B-003D7A?logo=ibm&logoColor=white" alt="IBM QRadar 7.5+">
   <img src="https://img.shields.io/badge/deploy-Docker-2496ED?logo=docker&logoColor=white" alt="Deploy with Docker">
   <a href="https://reallysec.com/en/docs/qradar-ai-copilot"><img src="https://img.shields.io/badge/docs-reallysec.com-343741" alt="Documentation"></a>
@@ -43,7 +43,7 @@ Install with one command:
 curl -fsSL https://github.com/Reallysec/RST-AI-Copilot-for-QRadar/releases/latest/download/install.sh | sudo bash
 ```
 
-The script downloads the latest bundle, checks its SHA-256, unpacks it into `/opt/rst-ai-copilot-for-qradar` and runs `deploy.sh`. There is one bundle for every edition: without a licence it runs as the free Community Edition, and importing a licence under **Settings → License** unlocks Professional or Enterprise in place. On an air-gapped host, run it elsewhere with `--download-only` and carry the bundle over.
+The script downloads the latest bundle, checks its SHA-256, unpacks it into `/opt/rst-ai-copilot-for-qradar` and runs `deploy.sh`. No account, registration or activation is needed. On an air-gapped host, run it elsewhere with `--download-only` and carry the bundle over.
 
 Or download the bundle from [Releases](https://github.com/Reallysec/RST-AI-Copilot-for-QRadar/releases) yourself:
 
@@ -53,17 +53,29 @@ tar xzf RST-AI-Copilot-for-QRadar-<version>.tar.gz
 cd RST-AI-Copilot-for-QRadar-<version> && ./deploy.sh
 ```
 
-`deploy.sh` asks nothing: it loads the images, generates secrets and the host fingerprint, starts the stack behind Caddy TLS and prints the address and a random initial `admin` password (also saved to `initial-admin-password.txt`). Open `https://<hostname>/v2/`, sign in, and set the QRadar Console and token under **Settings**, the LLM under **AI settings** and the licence under **Activation**. Pass `--site <hostname or IP>` to `install.sh` or `deploy.sh` if the detected address is wrong.
+`deploy.sh` asks nothing: it loads the images, generates secrets and the host fingerprint, starts the stack behind Caddy TLS and prints the address and a random initial `admin` password (also saved to `initial-admin-password.txt`). Open `https://<hostname>/v2/`, sign in, and set the QRadar Console and token under **Settings** and the LLM under **AI settings**. Pass `--site <hostname or IP>` to `install.sh` or `deploy.sh` if the detected address is wrong.
 
 Upgrade, backup, SSO, the token's QRadar permissions and every `.env` key: [installation docs](https://reallysec.com/en/docs/qradar-ai-copilot/install/deploy).
 
+To build the image from this source instead of installing the official bundle:
+
+```bash
+docker build --build-arg BACKEND_STAGE=backend-plain -t rst-copilot .
+```
+
 ## Features
 
-Everything below is in the free Community Edition (one user, one node, no model-call limit; you bring your own model).
+Everything below is open source, with no limit on users, queries, offenses or model calls. You bring your own model.
 
 - **Smart query**: natural language to AQL, read-only `SELECT` validation, Ariel search lifecycle, result tables, multi-turn follow-ups, a deep link into the QRadar Console.
 - **Offense feed**: offenses polled from `/api/siem/offenses`, an AI summary per offense, a live stream, dispositions, and close / note / assign written back to QRadar.
+- **Offense triage**: clusters offenses by rule and offense source, with model-scored severity and false-positive verdicts.
+- **Offense investigation**: one round of evidence from the offense's `INOFFENSE()` events, then a timeline, MITRE ATT&CK mapping, affected assets and actions.
+- **Rule designs**: Rule Wizard tests, response, back-test AQL, ATT&CK mapping and a duplicate check against live rules. You create the rule in QRadar.
+- **Platform checkup**: an AI reading of the deployment check (hosts, EPS licence, log-source health, offense backlog).
+- **Reports**: daily, weekly and monthly operations reports, generated on demand and archived.
 - **Posture**: security posture overview and a local audit trail.
+- **Accounts**: local users with administrator, analyst and read-only roles.
 - **Privacy controls**: log-source whitelist, field masking (cloud / private / air-gapped) and per-task reasoning levels.
 - **Notifications**: Feishu, DingTalk, WeCom, Teams, Slack and email.
 
@@ -74,43 +86,33 @@ Everything below is in the free Community Edition (one user, one node, no model-
   </tr>
 </table>
 
-## Professional and Enterprise
-
-Professional unlocks four AI engines: **offense batch triage**, **offense investigation** (agentic evidence gathering over `INOFFENSE()` events, timeline, MITRE ATT&CK, incident reports), a **rule copilot** (Rule Wizard tests, back-test AQL, duplicate check against live rules) and a **platform-ops copilot**, plus scheduled **operations reports** and more users (priced per user). Enterprise adds organisation-scale integration. Upgrading is a licence import on the same install: no reinstall, data and host fingerprint are kept. A 14-day trial covers every Enterprise feature on one host.
-
 <table>
   <tr>
-    <td width="50%"><img src=".github/assets/alerts-investigate-1.en.png" alt="Offense investigation report"></td>
+    <td width="50%"><img src=".github/assets/triage-result-table.en.png" alt="Batch triage queue"></td>
     <td width="50%"><img src=".github/assets/rules-result.en.png" alt="Generated rule design"></td>
   </tr>
 </table>
 
-<details>
-<summary><b>Compare editions</b></summary>
+## Enterprise edition
 
-| | Community (free) | Professional | Enterprise |
-|---|:---:|:---:|:---:|
-| Everything under [Features](#features) | ✅ | ✅ | ✅ |
-| Users | 1 | per seat | as quoted |
-| **Offense batch triage**: cluster by rule and offense source, model-scored severity and false-positive verdicts | — | ✅ | ✅ |
-| **Offense investigation**: agentic evidence gathering over `INOFFENSE()` events, timeline, MITRE ATT&CK, affected assets, actions, incident reports | — | ✅ | ✅ |
-| **Rule copilot**: NL → Rule Wizard tests, response, back-test AQL, ATT&CK mapping, duplicate check against live rules | — | ✅ | ✅ |
-| **Platform-ops copilot**: AI read of the deployment check-up (hosts, EPS licence, log-source health, offense backlog) | — | ✅ | ✅ |
-| **Operations reports**: daily / weekly / monthly, scheduled delivery | — | ✅ | ✅ |
-| Audit forwarding to an external SIEM (syslog / webhook, including back to QRadar) | — | — | ✅ |
-| Multi-provider LLM failover / high availability | — | — | ✅ |
-| OIDC single sign-on / enterprise identity | — | — | ✅ |
-| Offline / air-gapped licence activation | — | — | ✅ |
-| Nodes | 1 | 1 | unlimited |
-| Model calls | unlimited | unlimited | unlimited |
+For teams that want the AI to do more of the legwork, or that have to fit into an organisation:
 
-Details and pricing: [licensing](https://reallysec.com/en/docs/qradar-ai-copilot/guide/license). Trials and licences: [console.reallysec.com](https://console.reallysec.com).
+| | Open source | Enterprise |
+|---|:---:|:---:|
+| Everything under [Features](#features) | ✅ | ✅ |
+| **Autonomous investigation**: the AI gathers evidence over several rounds | — | ✅ |
+| **Incident reports** and **scheduled reports** | — | ✅ |
+| **Single sign-on** (OIDC), **audit forwarding** to a SIEM (including QRadar itself), **failover** between models | — | ✅ |
+| **Offline license activation**, several nodes | — | ✅ |
+| License | AGPL-3.0 | Commercial, no AGPL obligations |
+
+The official bundle already contains the Enterprise modules, compiled and locked. An administrator unlocks them on the **License** page: no reinstall, no data migration. [Start a 14-day trial](https://console.reallysec.com) · [Compare the editions](EDITIONS.md)
 
 <p align="center">
-  <img src=".github/assets/triage-result-table.en.png" alt="Batch triage queue" width="92%">
+  <img src=".github/assets/alerts-investigate-1.en.png" alt="Offense investigation report" width="92%">
 </p>
 
-</details>
+**Our commitment:** we will never move a feature that is open source back into Enterprise, and we will never cap users, queries, offenses or model calls in the open source edition. [Full text](EDITIONS.md#open-source-commitment)
 
 ## Architecture and data boundary
 
@@ -118,11 +120,11 @@ Details and pricing: [licensing](https://reallysec.com/en/docs/qradar-ai-copilot
   <img src=".github/assets/arch.en.svg" alt="Architecture" width="92%">
 </p>
 
-- Ingress: the analyst browser on 443 only. Egress: the LLM endpoint, your QRadar Console, and `license.reallysec.com` (not needed with an offline licence, Enterprise).
+- Ingress: the analyst browser on 443 only. Egress: the LLM endpoint, your QRadar Console, and a daily check for new releases on GitHub (`RST_UPDATE_CHECK=0` turns it off). Only an online-activated Enterprise license contacts `license.reallysec.com`.
 - Read-only on QRadar apart from three analyst-initiated offense actions (note, close, assign). No rule, reference-data or configuration writes.
 - The log-source whitelist bounds what the model may filter on, on top of the token's own security profile.
 - Field masking runs before anything reaches the model; in air-gapped mode nothing leaves the network.
-- Every login, query, model call and settings change is an audit event, forwardable to an external SIEM (including QRadar itself) in the Enterprise edition.
+- Every login, query, model call and settings change is an audit event, which the Enterprise edition can forward to an external SIEM (including QRadar itself).
 
 ## Supported versions
 
@@ -134,12 +136,14 @@ Details and pricing: [licensing](https://reallysec.com/en/docs/qradar-ai-copilot
 
 ## Support
 
+- **New versions and security fixes**: choose Watch › Custom on this repository and tick Releases and Security alerts.
 - **Questions and bugs**: open an [issue](https://github.com/Reallysec/RST-AI-Copilot-for-QRadar/issues).
 - **Security vulnerabilities**: do not open a public issue; follow the [security policy](https://github.com/Reallysec/RST-AI-Copilot-for-QRadar/security/policy).
+- **Contributing**: see the [contributing guide](https://github.com/Reallysec/RST-AI-Copilot-for-QRadar/blob/main/CONTRIBUTING.md).
 
-## Licensing
+## License
 
-RST AI Copilot for QRadar is proprietary software, distributed as compiled container images under the [End User License Agreement](LICENSE), included in every bundle as `docs/EULA.md`. The Community Edition is free to use without a licence; Professional and Enterprise are activated online or with an offline `.lic` from [console.reallysec.com](https://console.reallysec.com). "RST", "Reallysec", "斯普朗克" and the product logos are trademarks.
+The code in this repository is licensed under the [GNU AGPL-3.0](LICENSE) (AGPL-3.0-only). The Enterprise modules in the official bundle are not open source; they are covered by the [commercial license](LICENSE-COMMERCIAL.md), which also lets paying customers use the core without the AGPL's obligations. Third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). "RST", "Reallysec", "斯普朗克" and the product logos are [trademarks](https://github.com/Reallysec/RST-AI-Copilot-for-QRadar/blob/main/TRADEMARKS.md).
 
 ## Trademarks
 

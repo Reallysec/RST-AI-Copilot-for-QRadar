@@ -1,0 +1,117 @@
+# Caddy reverse proxy for the SSO-enabled stack (docker-compose.sso.yml).
+#
+# Differs from the Basic-Auth Caddyfile: login is handled by oauth2-proxy
+# (OIDC), not Caddy. Caddy here only:
+#   1. Terminates TLS.
+#   2. Forwards all traffic to oauth2-proxy, which enforces the OIDC session.
+#   3. Injects the gateway shared secret (passed through oauth2-proxy to the
+#      gateway) so the SPA never holds it.
+#
+# {$VARS} come from the caddy service env in docker-compose.sso.yml.
+
+{
+	admin off
+	# A browser opening a bare IP sends no SNI (RFC 6066 allows hostnames only), so
+	# Caddy matched no site certificate and dropped the handshake with "TLS alert
+	# internal error": the UI did not open at all. default_sni serves the site
+	# address's certificate to SNI-less handshakes. It takes one name; compose
+	# falls back to CADDY_SITE_ADDRESS, set CADDY_DEFAULT_SNI when that lists several.
+	default_sni {$CADDY_DEFAULT_SNI}
+	# Same certificate for an SNI name that matches no site, so the catch-all block
+	# at the end can tell the browser which addresses to use instead of failing TLS.
+	fallback_sni {$CADDY_DEFAULT_SNI}
+}
+
+{$CADDY_SITE_ADDRESS} {
+
+	# TLS — self-signed internal CA. For a public-trusted cert, replace with:
+	#   tls /etc/caddy/certs/cert.pem /etc/caddy/certs/key.pem
+	tls internal
+
+	# 请求体上限：网关自己按路由再卡一道（一般 4 MB），这里只挡明显的超大请求，
+	# 不让它们进网关。32 MB 是离线内容包导入的上限。
+	request_body {
+		max_size 32MiB
+	}
+
+	# Health probes bypass SSO — uptime monitors reach the gateway directly
+	# (no login redirect).
+	@health path /healthz /readyz
+	# 安全响应头。三条都是"浏览器该怎么对待这个页面"，和登录方式无关，所以放在
+	# 站点级、两条 handle 都吃得到。
+	#   frame-ancestors  —— 这个界面没有任何被嵌进别人页面的理由，堵点击劫持。
+	#   nosniff          —— 别把上传的 CSV / JSON 猜成可执行类型。
+	#   Referrer-Policy  —— 跳去 QRadar Console 时不要把本站路径（带告警 id）带过去。
+	# 没加 HSTS 是故意的：这产品有相当一部分部署跑在纯 HTTP 的内网上，
+	# 一旦下发 HSTS，那些站点在浏览器里会被钉死成 https 打不开。要上先确认
+	# 全站有证书，再把下面这行的注释去掉。
+	header {
+		X-Frame-Options "DENY"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		-Server
+		# Strict-Transport-Security "max-age=31536000"
+	}
+
+	# CSP：脚本只许本站文件（主题脚本也是文件，见 public/theme-init.js），图片不许外链，
+	# 报告里拼进去的字段值就算变成图片或脚本也发不出请求。style 放开 inline：
+	# 图表组件用 <style> 写配色变量。
+	# /oauth2/* 是 oauth2-proxy 自己的页面，不归这条策略管。
+	@app_pages not path /oauth2/*
+	header @app_pages Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+
+	handle @health {
+		reverse_proxy gateway:8000
+	}
+
+	# /metrics bypasses SSO only once RST_METRICS_TOKEN is set (the gateway
+	# then checks it); unset, it is 404 here. See Caddyfile.
+	@metrics_closed {
+		path /metrics
+		expression `{env.RST_METRICS_TOKEN} == ""`
+	}
+	handle @metrics_closed {
+		respond 404
+	}
+	@metrics path /metrics
+	handle @metrics {
+		reverse_proxy gateway:8000
+	}
+
+	# Everything else (incl. /oauth2/* and the SPA) → oauth2-proxy, which runs
+	# the OIDC flow and proxies authenticated requests to the gateway. Caddy
+	# injects the shared secret; oauth2-proxy passes it through to the gateway.
+	handle {
+		reverse_proxy oauth2-proxy:4180 {
+			header_up X-RST-Gateway-Token {$RST_GATEWAY_SHARED_SECRET}
+			# 真实对端地址，后面跟着同一个密钥：网关只认带密钥的这一种写法。客户端自己带的
+			# 同名头在这里被覆盖；老版本 Caddyfile 不写这个头，客户端的就原样过去了，
+			# 所以光有上面那个令牌头不够，密钥得在同一个头里。
+			header_up X-RST-Client-IP "{remote_host} {$RST_GATEWAY_SHARED_SECRET}"
+			# Identity is oauth2-proxy's to set; never pass a client's copy on.
+			header_up -X-Auth-Request-*
+			header_up -X-Forwarded-Email
+			header_up -X-Forwarded-User
+			header_up -X-Forwarded-Groups
+			header_up -X-Forwarded-Preferred-Username
+		}
+	}
+}
+
+# Catch-all for a host name or IP that is not in CADDY_SITE_ADDRESS. Without it
+# Caddy answered with an empty 200 page (a blank browser tab, no hint) or failed
+# the TLS handshake. Say what is wrong instead (421 Misdirected Request). An
+# unlisted IP gets the default_sni certificate, an unlisted name the fallback_sni one.
+:443 {
+	tls internal
+	header Content-Type "text/plain; charset=utf-8"
+	respond <<TXT
+		This address is not in the gateway's site list (CADDY_SITE_ADDRESS in .env).
+		Open one of the configured addresses, or add this one on the gateway host:
+		    ./deploy.sh --site "<host or IP> ..."
+
+		此地址不在网关的访问地址列表里（.env 的 CADDY_SITE_ADDRESS）。
+		请用已配置的地址打开，或在网关主机上加入这个地址：
+		    ./deploy.sh --site "<域名或 IP> ..."
+		TXT 421
+}

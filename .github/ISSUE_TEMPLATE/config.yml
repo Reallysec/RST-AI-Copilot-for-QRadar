@@ -6,6 +6,6 @@ contact_links:
   - name: Documentation
     url: https://reallysec.com/en/docs/qradar-ai-copilot
     about: Installation, configuration, and usage guides.
-  - name: Commercial editions and support
-    url: https://reallysec.com
-    about: Professional and Enterprise editions, licensing, and support.
+  - name: Enterprise edition and support
+    url: https://github.com/Reallysec/RST-AI-Copilot-for-QRadar/blob/main/EDITIONS.md
+    about: What the Enterprise edition adds, licensing, and support.
