@@ -66,6 +66,8 @@ export function EditionCompare({ edition }: { edition: Edition | null }) {
   const both = { community: true, enterprise: true }
   const ent = { community: false, enterprise: true }
   const unlimited = { community: t('cmpUnlimited'), enterprise: t('cmpUnlimited') }
+  // 开源版不发许可，装几台都行；企业版一个许可默认 1 个节点，更多节点签发时写进许可。
+  const nodes = { community: t('cmpNodesNoLicense'), enterprise: t('cmpNodesEnterprise') }
   const rows: Row[] = [
     { id: 'base', icon: BookOpen02Icon, label: t('cmpBase'), cells: both },
     { id: 'users', icon: UserGroupIcon, label: t('cmpUsers'), cells: unlimited },
@@ -81,7 +83,7 @@ export function EditionCompare({ edition }: { edition: Edition | null }) {
     { id: 'audit', icon: ScrollTextIcon, label: f('audit_forwarding'), cells: ent },
     { id: 'failover', icon: KeyframesDoubleIcon, label: f('llm_failover'), cells: ent },
     { id: 'offline', icon: LinkSquare01Icon, label: f('offline_issuance'), cells: ent },
-    { id: 'nodes', icon: ServerStack01Icon, label: t('cmpNodes'), cells: ent },
+    { id: 'nodes', icon: ServerStack01Icon, label: t('cmpNodes'), cells: nodes },
     { id: 'calls', icon: AiBrain01Icon, label: t('cmpModelCalls'), cells: unlimited },
   ]
   const col = (tier: Tier) => TIERS.indexOf(tier) + 2

@@ -36,7 +36,7 @@ from .signed_token import SignedTokenError, verify_token
 logger = logging.getLogger("rst.release_store")
 
 APP_ID = "rst_qradar_ai_copilot"
-APP_VERSION = os.environ.get("APP_VERSION", "1.2.0")
+APP_VERSION = os.environ.get("APP_VERSION", "1.2.1")
 # Capability version of the on-host rst-update.sh installer. A release whose
 # manifest requires a newer updater than this is refused (§8).
 try:

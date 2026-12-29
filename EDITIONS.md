@@ -32,7 +32,7 @@ the open source core only.
 | **Audit forwarding** to an external SIEM, including QRadar itself (syslog, webhook) | — | ✅ |
 | **Automatic failover** between model providers | — | ✅ |
 | **Offline license activation** for air-gapped networks | — | ✅ |
-| **Multiple licensed nodes** | — | ✅ |
+| **Licensed nodes** | no license needed | 1, more sold separately |
 | Users, queries, offenses, model calls | unlimited | unlimited |
 | License | [AGPL-3.0](LICENSE) | [Commercial](LICENSE-COMMERCIAL.md), no AGPL obligations |
 | Support | Community, best effort | As agreed in your order |

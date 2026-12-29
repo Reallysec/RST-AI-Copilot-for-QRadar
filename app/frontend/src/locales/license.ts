@@ -81,6 +81,8 @@ export type LicenseKey =
   | 'cmpBase'
   | 'cmpUsers'
   | 'cmpNodes'
+  | 'cmpNodesNoLicense'
+  | 'cmpNodesEnterprise'
   | 'cmpModelCalls'
   | 'cmpUnlimited'
   | 'metricHeartbeatDesc'
@@ -189,7 +191,9 @@ export const licenseCopy = {
     cmpNotIncluded: '不包含',
     cmpBase: '智能查询、Offenses 告警、安全态势、处置手册、基线巡检等基础功能',
     cmpUsers: '用户数',
-    cmpNodes: '多节点部署',
+    cmpNodes: '授权节点数',
+    cmpNodesNoLicense: '无需授权',
+    cmpNodesEnterprise: '1 个，可另购',
     cmpModelCalls: '模型调用次数',
     cmpUnlimited: '不限',
     metricHeartbeatDesc: '与许可服务器最近一次成功校验',
@@ -302,7 +306,9 @@ export const licenseCopy = {
     cmpNotIncluded: 'Not included',
     cmpBase: 'Ask AI, offenses, security posture, runbooks, baseline checks and every other core feature',
     cmpUsers: 'Users',
-    cmpNodes: 'Multiple nodes',
+    cmpNodes: 'Licensed nodes',
+    cmpNodesNoLicense: 'no license needed',
+    cmpNodesEnterprise: '1, buy more',
     cmpModelCalls: 'Model calls',
     cmpUnlimited: 'unlimited',
     metricHeartbeatDesc: 'Last successful check with the license server',

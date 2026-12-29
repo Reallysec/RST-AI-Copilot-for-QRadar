@@ -128,7 +128,7 @@ services:
 
   gateway:
     # No build: — the delivery bundle carries prebuilt images and no Dockerfile.
-    image: rst-ai-copilot-for-qradar-gateway:${GATEWAY_IMAGE_TAG:-1.2.0}
+    image: rst-ai-copilot-for-qradar-gateway:${GATEWAY_IMAGE_TAG:-1.2.1}
     container_name: rst-ai-copilot-for-qradar-sso-gateway
     environment:
       # Customer QRadar Console (see docker-compose.prod.yml for the full block).
@@ -143,7 +143,7 @@ services:
       - LLM_BASE_URL=${LLM_BASE_URL:-}
       - LLM_MODEL=${LLM_MODEL:-}
       # Running version: heartbeat and online-update offers read it.
-      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.2.0}}
+      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.2.1}}
       # Shared secret — injected upstream by Caddy; oauth2-proxy passes it through.
       - RST_GATEWAY_SHARED_SECRET=${RST_GATEWAY_SHARED_SECRET:-}
       - RST_ADMIN_TOKEN=${RST_ADMIN_TOKEN:-}

@@ -103,7 +103,7 @@ For teams that want the AI to do more of the legwork, or that have to fit into a
 | **Autonomous investigation**: the AI gathers evidence over several rounds | — | ✅ |
 | **Incident reports** and **scheduled reports** | — | ✅ |
 | **Single sign-on** (OIDC), **audit forwarding** to a SIEM (including QRadar itself), **failover** between models | — | ✅ |
-| **Offline license activation**, several nodes | — | ✅ |
+| **Offline license activation**; more licensed nodes, sold separately | — | ✅ |
 | License | AGPL-3.0 | Commercial, no AGPL obligations |
 
 The official bundle already contains the Enterprise modules, compiled and locked. An administrator unlocks them on the **License** page: no reinstall, no data migration. [Start a 14-day trial](https://console.reallysec.com) · [Compare the editions](EDITIONS.md)

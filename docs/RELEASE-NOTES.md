@@ -14,6 +14,22 @@ Security / Upgrade notes, and 升级前请注意 / 新增 / 改进 / 修复 / �
 
 ---
 
+## 1.2.1 — 2026-12-30
+
+### Fixes
+
+- Models that always think before answering, such as GLM-5.3, Kimi-K3.1-Pro and gpt-oss-120b, used up the token limit on thinking and left new offenses without the one-sentence summary. The limit is now high enough for nearly all of them, and the gateway log records a summary that is empty or cut short. Longer summaries are no longer cut at 80 characters. Offenses already stored without a summary stay as they are.
+- The edition comparison on the License page now shows how many nodes a license covers: one per Enterprise license, more can be bought. The open source edition needs no license for any number of nodes.
+
+<!-- zh -->
+
+### 修复
+
+- 回答前必定先思考的模型（如 GLM-5.3、Kimi-K3.1-Pro、gpt-oss-120b）会把 token 额度全花在思考上，新 Offense 因此没有一句话摘要。现在额度已提高，绝大多数情况下都能生成；摘要为空或被截断时，网关日志里会有记录。较长的摘要也不再从第 80 个字符处截断。之前入库时没有摘要的 Offense 不会补上。
+- 许可证页面的版本对照表改为显示授权节点数：每份企业版许可证包含 1 个节点，可另购。开源版不限节点数，也不需要许可证。
+
+---
+
 ## 1.2.0 — 2026-12-27
 
 ### Before you upgrade

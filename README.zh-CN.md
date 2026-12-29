@@ -103,7 +103,7 @@ docker build --build-arg BACKEND_STAGE=backend-plain -t rst-copilot .
 | **自主调查**：AI 多轮检索取证 | — | ✅ |
 | **事件报告**和**定时报表** | — | ✅ |
 | **单点登录**（OIDC）、**审计转发**到 SIEM（包括 QRadar 自身）、**多模型自动切换** | — | ✅ |
-| **离线激活许可证**、多个节点 | — | ✅ |
+| **离线激活许可证**；更多授权节点另购 | — | ✅ |
 | 授权 | AGPL-3.0 | 商业许可，无 AGPL 义务 |
 
 官方安装包里已经带有编译后的企业版模块，默认锁定。管理员在「产品激活」页激活许可证即可解锁，不用重装，也不用迁移数据。[申请 14 天试用](https://console.reallysec.com) · [版本对比](EDITIONS.zh-CN.md)
