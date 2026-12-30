@@ -16,8 +16,8 @@ bad() { echo "FAIL: $1"; FAIL=$((FAIL+1)); }
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 # The fixtures use small version numbers; only the legacy-name test sits before the cutoff.
 export RST_LEGACY_STEM_BEFORE=1.0.0
-mk() {  # version [archive stem]
-  local d="$T/rel/download/v$1" a="${2:-RST-AI-Copilot-for-QRadar}-$1.tar.gz"
+mk() {  # version
+  local d="$T/rel/download/v$1" a="RST-AI-Copilot-for-QRadar-$1.tar.gz"
   mkdir -p "$d"; echo "bundle $1" > "$d/$a"
   (cd "$d" && sha256sum "$a" > "$a.sha256")
 }
@@ -51,11 +51,12 @@ run "$T/w5" env RST_RELEASES_URL="$REL" bash "$SCRIPT" --version 1.0.1 --downloa
 [ "$rc" != 0 ] && ! [ -f "$T/w5/RST-AI-Copilot-for-QRadar-1.0.1.tar.gz" ] \
   && ok "checksum mismatch fails and leaves no archive" || bad "checksum ($out)"
 
-# A release from before the rename (here: before the 1.0.0 cutoff) is archived under the old name.
-mk 0.9.0 RST-Qradar-AI-Copilot
+# A release from before the rename (here: before the 1.0.0 cutoff): its GitHub asset carries the new
+# name, but the archive still unpacks into the old directory, so the hint names that one.
+mk 0.9.0
 run "$T/w8" env RST_RELEASES_URL="$REL" bash "$SCRIPT" --version 0.9.0 --download-only
-[ "$rc" = 0 ] && [ -f "$T/w8/RST-Qradar-AI-Copilot-0.9.0.tar.gz" ] && echo "$out" | grep -q 'cd RST-Qradar-AI-Copilot-0.9.0 ' \
-  && ok "pre-rename version: old archive name downloaded and verified" || bad "legacy archive name ($out)"
+[ "$rc" = 0 ] && [ -f "$T/w8/RST-AI-Copilot-for-QRadar-0.9.0.tar.gz" ] && echo "$out" | grep -q 'cd RST-Qradar-AI-Copilot-0.9.0 ' \
+  && ok "pre-rename version: new archive name downloaded, old unpack directory named" || bad "legacy unpack directory ($out)"
 
 run "$T/w6" bash "$SCRIPT" --edition commercial --download-only
 [ "$rc" = 2 ] && echo "$out" | grep -q 'unknown option: --edition' \

@@ -36,7 +36,7 @@ services:
       dockerfile: Dockerfile
       args:
         BACKEND_STAGE: ${BACKEND_STAGE:-backend-plain}   # plain Python; the delivery bundle compiles it
-    image: rst-ai-copilot-for-qradar-gateway:${GATEWAY_IMAGE_TAG:-1.2.1}
+    image: rst-ai-copilot-for-qradar-gateway:${GATEWAY_IMAGE_TAG:-1.2.2}
     container_name: rst-ai-copilot-for-qradar-gateway
     environment:
       - QRADAR_URL=${QRADAR_URL:-http://host.docker.internal:8443}
@@ -48,7 +48,7 @@ services:
       - LLM_BASE_URL=${LLM_BASE_URL:-}
       - LLM_MODEL=${LLM_MODEL:-}
       # Running version: heartbeat and online-update offers read it.
-      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.2.1}}
+      - APP_VERSION=${APP_VERSION:-${GATEWAY_IMAGE_TAG:-1.2.2}}
       # ─── Auth — set BOTH in production. Unset = no API auth + localhost-only admin ───
       - RST_GATEWAY_SHARED_SECRET=${RST_GATEWAY_SHARED_SECRET:-}
       - RST_ADMIN_TOKEN=${RST_ADMIN_TOKEN:-}

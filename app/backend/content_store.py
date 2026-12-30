@@ -53,7 +53,7 @@ class PackSignatureError(SignedTokenError):
 logger = logging.getLogger("rst.content_store")
 
 APP_ID = "rst_qradar_ai_copilot"
-APP_VERSION = os.environ.get("APP_VERSION", "1.2.1")
+APP_VERSION = os.environ.get("APP_VERSION", "1.2.2")
 
 _active: dict[str, Any] | None = None
 _active_meta: dict[str, Any] = {}

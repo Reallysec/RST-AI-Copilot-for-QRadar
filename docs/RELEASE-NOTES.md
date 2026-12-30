@@ -14,6 +14,30 @@ Security / Upgrade notes, and 升级前请注意 / 新增 / 改进 / 修复 / �
 
 ---
 
+## 1.2.2 — 2026-12-31
+
+### Fixes
+
+- The install command with `--version` works again for versions before 1.1.16. The download failed with a 404 after the release files were renamed. Installing the latest version was not affected.
+
+### Security
+
+- Updated the trusted root certificates (`certifi`), which still included authorities with compromised intermediate keys. The gateway uses them for outbound HTTPS, such as calls to the model provider.
+- Updated three web interface libraries with known vulnerabilities (`zod`, `seroval`, `es-toolkit`), and removed 11 Python packages the gateway never used, among them `aiohttp` and `urllib3`, which had open security advisories.
+
+<!-- zh -->
+
+### 修复
+
+- 安装命令加 `--version` 指定 1.1.16 之前的版本时，又能正常下载了。此前发布文件改名后会报 404。安装最新版本不受影响。
+
+### 安全
+
+- 更新受信任的根证书（`certifi`），旧版本里仍有中间证书密钥已泄露的证书机构。网关对外的 HTTPS 连接（如调用大模型服务商）会用到这些证书。
+- 更新网页界面使用的三个有已知漏洞的库（`zod`、`seroval`、`es-toolkit`），并移除网关从未用到的 11 个 Python 包，其中 `aiohttp`、`urllib3` 等有未修复的安全公告。
+
+---
+
 ## 1.2.1 — 2026-12-30
 
 ### Fixes

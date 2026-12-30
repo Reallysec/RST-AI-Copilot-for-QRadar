@@ -21,8 +21,8 @@ set -euo pipefail
 
 PRODUCT="RST AI Copilot for QRadar"
 STEM="RST-AI-Copilot-for-QRadar"                     # archive: <STEM>-<version>.tar.gz
-# Releases before the 1.1.16 rename are archived as <LEGACY_STEM>-<version>.tar.gz (their
-# .sha256 names that file too).
+# Every release archive carries the new name (pre-1.1.16 assets were renamed on GitHub), but
+# archives from before the 1.1.16 rename still unpack into a <LEGACY_STEM>-<version>/ directory.
 LEGACY_STEM="RST-Qradar-AI-Copilot"
 LEGACY_STEM_BEFORE="${RST_LEGACY_STEM_BEFORE:-1.1.16}"  # overridable for the tests
 GH_REPO="Reallysec/RST-AI-Copilot-for-QRadar"
@@ -73,9 +73,10 @@ latest_version() {
 fetch_bundle() {
   [ -n "$VERSION" ] || VERSION="$(latest_version)" || fail "cannot resolve the latest release from $RELEASES (check the network, or pass --version)."
   ARCHIVE="$STEM-$VERSION.tar.gz"
+  UNPACKED="$STEM-$VERSION"
   if [ "$VERSION" != "$LEGACY_STEM_BEFORE" ] \
      && [ "$(printf '%s\n%s\n' "$VERSION" "$LEGACY_STEM_BEFORE" | sort -V | head -1)" = "$VERSION" ]; then
-    ARCHIVE="$LEGACY_STEM-$VERSION.tar.gz"
+    UNPACKED="$LEGACY_STEM-$VERSION"
   fi
   local base="$RELEASES/download/v$VERSION"
   say "== $PRODUCT $VERSION: downloading from $base"
@@ -90,7 +91,7 @@ fetch_bundle() {
 
 if [ "$DOWNLOAD_ONLY" = 1 ]; then
   fetch_bundle
-  say "== saved $PWD/$ARCHIVE; on the target host: tar xzf $ARCHIVE && cd ${ARCHIVE%.tar.gz} && ./deploy.sh"
+  say "== saved $PWD/$ARCHIVE; on the target host: tar xzf $ARCHIVE && cd $UNPACKED && ./deploy.sh"
   exit 0
 fi
 
